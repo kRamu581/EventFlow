@@ -34,52 +34,58 @@ export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({ inventory,
 
   // Detailed breakdown view
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+    <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5" />
-          Real-Time Inventory Status
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-gray-400" />
+            Real-Time Inventory Status
+          </span>
+        </div>
         {isSoldOut ? (
-          <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
             Sold Out
           </span>
         ) : (
-          <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">
-            Available
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Active Availability
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-4 gap-2 text-center">
-        <div className="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
-          <div className="text-xs text-slate-500 font-medium">Total</div>
-          <div className="text-lg font-bold text-slate-900">{cap}</div>
+      <div className="grid grid-cols-4 gap-3 text-center">
+        <div className="bg-[#F8FAFC] p-3 rounded-xl border border-gray-200/80">
+          <div className="text-[11px] text-gray-500 font-medium uppercase tracking-wider">Total</div>
+          <div className="text-xl font-bold text-gray-900 mt-0.5">{cap}</div>
         </div>
-        <div className="bg-white p-2.5 rounded-lg border border-emerald-200 shadow-2xs">
-          <div className="text-xs text-emerald-700 font-medium">Available</div>
-          <div className="text-lg font-bold text-emerald-600">{avail}</div>
+        <div className="bg-emerald-50/50 p-3 rounded-xl border border-emerald-200/60">
+          <div className="text-[11px] text-emerald-700 font-medium uppercase tracking-wider">Available</div>
+          <div className="text-xl font-bold text-emerald-600 mt-0.5">{avail}</div>
         </div>
-        <div className="bg-white p-2.5 rounded-lg border border-amber-200 shadow-2xs">
-          <div className="text-xs text-amber-700 font-medium">Held</div>
-          <div className="text-lg font-bold text-amber-600">{held}</div>
+        <div className="bg-amber-50/50 p-3 rounded-xl border border-amber-200/60">
+          <div className="text-[11px] text-amber-700 font-medium uppercase tracking-wider">Held</div>
+          <div className="text-xl font-bold text-amber-600 mt-0.5">{held}</div>
         </div>
-        <div className="bg-white p-2.5 rounded-lg border border-indigo-200 shadow-2xs">
-          <div className="text-xs text-indigo-700 font-medium">Booked</div>
-          <div className="text-lg font-bold text-indigo-600">{booked}</div>
+        <div className="bg-slate-100/70 p-3 rounded-xl border border-slate-200">
+          <div className="text-[11px] text-slate-700 font-medium uppercase tracking-wider">Booked</div>
+          <div className="text-xl font-bold text-slate-900 mt-0.5">{booked}</div>
         </div>
       </div>
 
       {/* Progress Bar of Capacity */}
-      <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden flex">
+      <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden flex">
         <div
           title={`Booked: ${booked}`}
-          className="bg-indigo-600 h-full transition-all duration-300"
+          className="bg-gray-900 h-full transition-all duration-300"
           style={{ width: `${cap > 0 ? (booked / cap) * 100 : 0}%` }}
         />
         <div
           title={`Held: ${held}`}
-          className="bg-amber-500 h-full transition-all duration-300"
+          className="bg-amber-400 h-full transition-all duration-300"
           style={{ width: `${cap > 0 ? (held / cap) * 100 : 0}%` }}
         />
         <div
@@ -89,9 +95,15 @@ export const AvailabilityBadge: React.FC<AvailabilityBadgeProps> = ({ inventory,
         />
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-        <span>Capacity: {cap}</span>
-        <span>Invariant Preserved: {cap === (avail + held + booked) ? '✓' : '✗'}</span>
+      <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
+        <div className="flex items-center gap-4 text-[11px]">
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500"></span> Available</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400"></span> Held (TTL)</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-gray-900"></span> Booked</span>
+        </div>
+        <span className="font-mono text-[11px]">
+          Invariant: <strong className={cap === (avail + held + booked) ? 'text-emerald-600' : 'text-rose-600'}>{cap === (avail + held + booked) ? '✓ OK' : '✗ Broken'}</strong>
+        </span>
       </div>
     </div>
   );

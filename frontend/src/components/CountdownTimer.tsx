@@ -48,8 +48,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   const isLow = remaining > 0 && remaining <= 30;
   const isExpired = remaining <= 0;
 
-  let colorClasses = 'bg-brand-50 border-brand-200 text-brand-900';
-  let barColor = 'bg-brand-600';
+  let colorClasses = 'bg-rose-50/60 border-rose-200 text-rose-950';
+  let barColor = 'bg-[#E11D48]';
 
   if (isExpired) {
     colorClasses = 'bg-rose-50 border-rose-200 text-rose-900';
