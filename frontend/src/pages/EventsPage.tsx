@@ -18,11 +18,12 @@ export const EventsPage: React.FC = () => {
     setErrorMessage(null);
     try {
       const data = await eventService.getEvents(page, 9);
-      setEvents(data.content);
-      setTotalPages(data.totalPages);
-      setCurrentPage(data.number);
+      setEvents(data?.content || []);
+      setTotalPages(data?.totalPages || 0);
+      setCurrentPage(data?.number || 0);
     } catch (err) {
       setErrorMessage(getErrorMessage(err));
+      setEvents([]);
     } finally {
       setIsLoading(false);
     }
@@ -32,10 +33,11 @@ export const EventsPage: React.FC = () => {
     fetchEvents(currentPage);
   }, [currentPage]);
 
-  const filteredEvents = events.filter((e) =>
+  const eventList = Array.isArray(events) ? events : [];
+  const filteredEvents = eventList.filter((e) =>
     e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     e.venue.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    e.description.toLowerCase().includes(searchQuery.toLowerCase())
+    (e.description && e.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   const formatDate = (isoString: string) => {
@@ -144,14 +146,14 @@ export const EventsPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>Hosted by {event.organizer.firstName} {event.organizer.lastName}</span>
+                    <span>Hosted by {event.organizer?.firstName || 'Event'} {event.organizer?.lastName || 'Organizer'}</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div className="text-xs text-slate-500">
-                  Capacity: <span className="font-semibold text-slate-800">{event.inventory.capacity}</span>
+                  Capacity: <span className="font-semibold text-slate-800">{event.inventory?.capacity ?? event.capacity ?? 0}</span>
                 </div>
                 <Link
                   to={`/events/${event.id}`}

@@ -37,7 +37,7 @@ public class Event {
     @JoinColumn(name = "organizer_id", nullable = false)
     private User organizer;
 
-    @OneToOne(mappedBy = "event", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "event", fetch = FetchType.LAZY)
     private EventInventory inventory;
 
     @Column(name = "created_at", nullable = false, updatable = false)

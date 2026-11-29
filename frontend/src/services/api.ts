@@ -32,9 +32,19 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// Interceptor to handle unauthenticated responses
+// Interceptor to unwrap backend ApiResponse<T> envelope and handle unauthenticated responses
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (
+      response.data &&
+      typeof response.data === 'object' &&
+      'data' in response.data &&
+      'success' in response.data
+    ) {
+      response.data = response.data.data;
+    }
+    return response;
+  },
   (error: AxiosError<ApiError>) => {
     if (error.response?.status === 401) {
       // Clear token if expired or invalid
@@ -92,28 +102,53 @@ export const authService = {
   },
 };
 
+export function normalizeEvent(e: any): EventResponse {
+  if (!e) return e;
+  if (!e.inventory) {
+    e.inventory = {
+      id: e.id,
+      eventId: e.id,
+      capacity: e.capacity ?? 0,
+      availableSeats: e.availableSeats ?? 0,
+      heldSeats: e.heldSeats ?? 0,
+      bookedSeats: e.bookedSeats ?? 0,
+      version: 0,
+    };
+  }
+  if (e.organizer && !e.organizer.firstName) {
+    const parts = (e.organizer.name || '').trim().split(' ');
+    e.organizer.firstName = parts[0] || 'Organizer';
+    e.organizer.lastName = parts.slice(1).join(' ') || '';
+  }
+  return e;
+}
+
 // ----------------- Events API -----------------
 export const eventService = {
   getEvents: async (page = 0, size = 10): Promise<PageResponse<EventResponse>> => {
     const res = await apiClient.get<PageResponse<EventResponse>>('/events', {
       params: { page, size, sort: 'startTime,asc' },
     });
-    return res.data;
+    const pageData = res.data;
+    if (pageData && Array.isArray(pageData.content)) {
+      pageData.content = pageData.content.map(normalizeEvent);
+    }
+    return pageData;
   },
 
   getEventById: async (id: number): Promise<EventResponse> => {
     const res = await apiClient.get<EventResponse>(`/events/${id}`);
-    return res.data;
+    return normalizeEvent(res.data);
   },
 
   createEvent: async (data: CreateEventRequest): Promise<EventResponse> => {
     const res = await apiClient.post<EventResponse>('/events', data);
-    return res.data;
+    return normalizeEvent(res.data);
   },
 
   updateEvent: async (id: number, data: UpdateEventRequest): Promise<EventResponse> => {
     const res = await apiClient.put<EventResponse>(`/events/${id}`, data);
-    return res.data;
+    return normalizeEvent(res.data);
   },
 
   deleteEvent: async (id: number): Promise<void> => {

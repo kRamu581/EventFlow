@@ -68,7 +68,6 @@ public class EventService {
                 .availableSeats(request.getCapacity())
                 .heldSeats(0)
                 .bookedSeats(0)
-                .version(0L)
                 .build();
 
         EventInventory savedInventory = inventoryRepository.save(inventory);
