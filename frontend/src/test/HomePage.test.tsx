@@ -63,10 +63,10 @@ describe('HomePage Component Tests', () => {
     expect(organizerLinks[0]).toHaveAttribute('href', '/register');
 
     // Editorial About Section
-    expect(screen.getByText(/the premier platform for live experiences & concurrency-safe reservations/i)).toBeInTheDocument();
+    expect(screen.getByText(/the modern platform for live experiences and guaranteed reservations/i)).toBeInTheDocument();
 
     // Featured Showcase Section
-    expect(screen.getByText(/our next event/i)).toBeInTheDocument();
+    expect(screen.getByText(/^our next event$/i)).toBeInTheDocument();
 
     // Upcoming Events Section
     expect(screen.getByRole('heading', { level: 2, name: /upcoming events/i })).toBeInTheDocument();
@@ -78,8 +78,7 @@ describe('HomePage Component Tests', () => {
     // Spotlight Highlights
     expect(screen.getByRole('heading', { level: 2, name: /event highlights/i })).toBeInTheDocument();
 
-    // Dual CTA Banner
-    expect(screen.getByText(/join our eventflow community/i)).toBeInTheDocument();
-    expect(screen.getByText(/host an event on eventflow/i)).toBeInTheDocument();
+    // Final CTA
+    expect(screen.getByText(/ready to experience your next event\?/i)).toBeInTheDocument();
   });
 });

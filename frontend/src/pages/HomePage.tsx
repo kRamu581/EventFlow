@@ -4,24 +4,17 @@ import { EventResponse } from '../types';
 import { eventService } from '../services/api';
 import { AvailabilityBadge } from '../components/AvailabilityBadge';
 import { EVENT_IMAGES, getEventImageUrl } from '../utils/eventImages';
-import { useToast } from '../context/ToastContext';
 import {
   Calendar,
   MapPin,
   ArrowRight,
-  Sparkles,
   ChevronLeft,
-  ChevronRight,
-  Send,
-  CheckCircle2
+  ChevronRight
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const [events, setEvents] = useState<EventResponse[]>([]);
   const [featuredIndex, setFeaturedIndex] = useState(0);
-  const [emailInput, setEmailInput] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-  const { showToast } = useToast();
 
   useEffect(() => {
     let mounted = true;
@@ -61,17 +54,6 @@ export const HomePage: React.FC = () => {
     createdAt: new Date().toISOString(),
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput || !emailInput.includes('@')) {
-      showToast('Please enter a valid email address.', 'error');
-      return;
-    }
-    setSubscribed(true);
-    showToast(`Subscribed! Updates will be sent to ${emailInput}`, 'success');
-    setEmailInput('');
-  };
-
   const nextFeatured = () => {
     if (events.length > 0) {
       setFeaturedIndex((prev) => (prev + 1) % events.length);
@@ -88,87 +70,97 @@ export const HomePage: React.FC = () => {
     if (!isoString) return '';
     const d = new Date(isoString);
     return d.toLocaleDateString(undefined, {
-      month: 'long',
+      month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
   };
 
   return (
-    <div className="bg-white text-slate-900 overflow-x-hidden">
+    <div className="bg-white text-gray-900 overflow-x-hidden selection:bg-rose-100 selection:text-rose-900">
       {/* ---------------------------------------------------------------------- */}
-      {/* 1. Hero Section (Full-width Photographic with Magenta/Coral Gradient) */}
+      {/* 1. Hero Section (Clean, Spacious, Product-Focused SaaS Hero)          */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="relative min-h-[580px] lg:min-h-[660px] flex items-center justify-center overflow-hidden">
-        {/* Background Image with Gradient Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={EVENT_IMAGES.heroBackdrop}
-            alt="EventFlow Hero"
-            className="w-full h-full object-cover object-center filter brightness-95"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-rose-700/90 via-pink-600/85 to-amber-500/80 mix-blend-multiply" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
-        </div>
-
-        {/* Hero Content */}
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center text-white">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-white/20 backdrop-blur-md text-white mb-6 border border-white/25">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+      <section className="pt-16 pb-20 sm:pt-20 sm:pb-24 border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+          {/* Subtle Tagline Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium text-gray-600 bg-gray-50 border border-gray-200/80 mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
             <span>Discover &bull; Connect &bull; Experience</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            Discover Events That <br className="hidden sm:inline" />
-            <span className="text-white drop-shadow-md">Inspire You</span>
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-[1.12] max-w-3xl mx-auto mb-6">
+            Discover Events That Inspire You
           </h1>
 
-          <p className="max-w-2xl mx-auto text-base sm:text-xl font-normal text-white/90 mb-10 leading-relaxed drop-shadow-xs">
-            Inspiration, education, and networking with guaranteed concurrency-safe reservations and real-time seat allocation.
+          {/* Supporting Text */}
+          <p className="max-w-2xl mx-auto text-base sm:text-lg text-gray-600 leading-relaxed mb-8">
+            A modern event reservation platform engineered for high-concurrency access. Reserve limited-capacity seats with guaranteed allocation and real-time inventory integrity.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          {/* Primary & Secondary CTAs */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14">
             <Link
               to="/events"
-              className="w-full sm:w-auto px-8 py-4 rounded-md text-sm font-bold uppercase tracking-wider bg-slate-950 hover:bg-slate-900 text-white shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]"
+              className="w-full sm:w-auto px-6 py-3 rounded-lg text-sm font-semibold text-white bg-gray-900 hover:bg-black transition-colors shadow-xs"
             >
               Explore Events
             </Link>
 
             <Link
               to="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-md text-sm font-bold uppercase tracking-wider bg-transparent hover:bg-white/15 text-white border-2 border-white shadow-lg transition-all hover:scale-[1.02]"
+              className="w-full sm:w-auto px-6 py-3 rounded-lg text-sm font-semibold text-gray-700 hover:text-gray-900 bg-white border border-gray-300 hover:border-gray-400 transition-colors shadow-xs"
             >
               Become an Organizer
             </Link>
+          </div>
+
+          {/* Framed Hero Photography */}
+          <div className="relative rounded-2xl border border-gray-200/90 overflow-hidden shadow-xs bg-gray-900 aspect-[21/9] sm:aspect-[2.3/1] max-w-5xl mx-auto">
+            <img
+              src={EVENT_IMAGES.heroBackdrop}
+              alt="Conference and Gathering"
+              className="w-full h-full object-cover object-center filter brightness-[0.92]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-gray-950/70 via-transparent to-transparent flex items-end p-6 sm:p-8">
+              <div className="text-left text-white max-w-lg">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                  Featured Experience
+                </span>
+                <p className="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                  High-Capacity Summits &amp; Executive Gatherings
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 2. Editorial About Section (2-Column Clean Editorial Layout)          */}
+      {/* 2. Platform Introduction (Two-Column Clean Editorial Layout)          */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 lg:py-24 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-5">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-snug tracking-tight">
-              The Premier Platform for Live Experiences & Concurrency-Safe Reservations
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-snug">
+              The modern platform for live experiences and guaranteed reservations.
             </h2>
           </div>
 
-          <div className="lg:col-span-7 space-y-5 text-slate-600 text-base leading-relaxed">
+          <div className="lg:col-span-7 space-y-4 text-gray-600 text-sm sm:text-base leading-relaxed">
             <p>
-              EventFlow is built for organizations and attendees who value reliability, speed, and fairness. We believe that securing a seat at a high-demand summit, design exhibition, or technical masterclass should never be fraught with booking conflicts, expired holds, or phantom availability.
+              EventFlow is built for organizations and attendees who value reliability, fairness, and speed. We eliminate booking conflicts and phantom availability through transactional seat allocation.
             </p>
             <p>
-              Powered by PostgreSQL transactional row-level isolation and strict idempotency mechanisms, EventFlow delivers guaranteed seat integrity for organizers and a seamless, modern discovery experience for attendees.
+              Backed by PostgreSQL row-level locks, automatic two-minute hold release timers, and strict idempotency handling, every ticket confirmed on EventFlow is mathematically protected against overselling.
             </p>
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
                 to="/events"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-600 hover:text-rose-700 transition-colors group"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E11D48] hover:text-rose-700 transition-colors group"
               >
-                <span>Explore All Current Events</span>
+                <span>Browse current event listings</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
@@ -177,79 +169,85 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 3. Featured Showcase (Deep Charcoal Section with Floating Card)       */}
+      {/* 3. Featured Event Section (Refined, Restrained Horizontal Card)        */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="bg-[#0B0F15] py-20 lg:py-28 text-white relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left: Event Photograph with Carousel Controls */}
-            <div className="lg:col-span-7 relative group">
-              <div className="aspect-16/10 rounded-xl overflow-hidden shadow-2xl border border-slate-800">
-                <img
-                  src={getEventImageUrl(featuredEvent.title, featuredEvent.id)}
-                  alt={featuredEvent.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
+      <section className="py-16 bg-[#F8FAFC] border-y border-gray-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#E11D48]">
+                Showcase
+              </span>
+              <h2 className="text-2xl font-bold text-gray-900 tracking-tight mt-1">
+                Featured Event
+              </h2>
+            </div>
 
-              {/* Carousel Arrows */}
-              <div className="absolute bottom-4 left-4 flex gap-1 z-20">
+            {/* Carousel Controls */}
+            {events.length > 1 && (
+              <div className="flex items-center gap-1">
                 <button
                   onClick={prevFeatured}
                   aria-label="Previous featured event"
-                  className="w-10 h-10 bg-rose-600 hover:bg-rose-700 text-white rounded-l-md flex items-center justify-center transition-colors shadow-lg"
+                  className="p-2 rounded-md border border-gray-300 bg-white text-gray-600 hover:text-gray-900 hover:border-gray-400 transition-colors"
                 >
-                  <ChevronLeft className="w-5 h-5" />
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={nextFeatured}
                   aria-label="Next featured event"
-                  className="w-10 h-10 bg-rose-500 hover:bg-rose-600 text-white rounded-r-md flex items-center justify-center transition-colors shadow-lg"
+                  className="p-2 rounded-md border border-gray-300 bg-white text-gray-600 hover:text-gray-900 hover:border-gray-400 transition-colors"
                 >
-                  <ChevronRight className="w-5 h-5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
+            )}
+          </div>
+
+          {/* Clean Split Card */}
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto">
+              <img
+                src={getEventImageUrl(featuredEvent.title, featuredEvent.id)}
+                alt={featuredEvent.title}
+                className="w-full h-full object-cover"
+              />
             </div>
 
-            {/* Right: Floating White Editorial Card */}
-            <div className="lg:col-span-5 lg:-ml-12 z-20">
-              <div className="bg-white text-slate-900 rounded-xl p-8 sm:p-10 shadow-2xl border border-slate-100 space-y-4">
-                <span className="inline-block px-3 py-1 rounded-sm text-[10px] font-extrabold uppercase tracking-widest bg-rose-600 text-white">
-                  OUR NEXT EVENT
+            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="space-y-4">
+                <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#E11D48]">
+                  Our Next Event
                 </span>
 
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight leading-snug">
                   {featuredEvent.title}
                 </h3>
 
-                <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">
+                <p className="text-xs sm:text-sm text-gray-600 line-clamp-3 leading-relaxed">
                   {featuredEvent.description}
                 </p>
 
-                <div className="pt-2 pb-1 space-y-2 text-xs text-slate-600">
+                <div className="space-y-2 text-xs text-gray-500 pt-1">
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span className="font-semibold text-slate-800">{formatDate(featuredEvent.startTime)}</span>
+                    <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
+                    <span>{formatDate(featuredEvent.startTime)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
+                    <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
                     <span className="truncate">{featuredEvent.venue}</span>
                   </div>
                 </div>
+              </div>
 
-                <div className="pt-2">
-                  <AvailabilityBadge inventory={featuredEvent.inventory} />
-                </div>
-
-                <div className="pt-4 border-t border-slate-100">
-                  <Link
-                    to={`/events/${featuredEvent.id}`}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-rose-600 hover:text-rose-700 transition-colors group"
-                  >
-                    <span>View Event Details & Reserve</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
+              <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
+                <AvailabilityBadge inventory={featuredEvent.inventory} />
+                <Link
+                  to={`/events/${featuredEvent.id}`}
+                  className="px-4 py-2 rounded-md text-xs font-semibold text-white bg-gray-900 hover:bg-black transition-colors"
+                >
+                  View Details &rarr;
+                </Link>
               </div>
             </div>
           </div>
@@ -257,47 +255,73 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 4. Upcoming Events Date Preview                                        */}
+      {/* 4. Upcoming Events (Clean, Consistent Proportions)                    */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="py-20 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="max-w-2xl mx-auto mb-14">
-          <span className="inline-block px-3 py-1 rounded-sm text-[10px] font-extrabold uppercase tracking-widest bg-rose-600 text-white mb-3">
-            SAVE THE DATE
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Upcoming Events
-          </h2>
-          <p className="text-sm sm:text-base text-slate-500 mt-2">
-            Ensure you have our upcoming event dates in your calendar.
-          </p>
+      <section className="py-20 lg:py-24 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#E11D48]">
+              Schedule
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-1">
+              Upcoming Events
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              Browse upcoming limited-capacity events with live seat reservation.
+            </p>
+          </div>
+
+          <Link
+            to="/events"
+            className="text-xs font-semibold text-gray-900 hover:text-black flex items-center gap-1 group shrink-0"
+          >
+            <span>View all events</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {events.slice(0, 3).map((event) => (
             <div
               key={event.id}
-              className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
+              className="bg-white border border-gray-200 hover:border-gray-300 rounded-xl overflow-hidden shadow-xs hover:shadow-sm transition-all flex flex-col justify-between group"
             >
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2">
-                  {formatDate(event.startTime)}
-                </p>
-                <h3 className="text-lg font-bold text-slate-900 leading-snug mb-2 line-clamp-1">
-                  {event.title}
-                </h3>
-                <p className="text-xs text-slate-600 line-clamp-3 mb-4 leading-relaxed">
-                  {event.description}
-                </p>
+                <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                  <img
+                    src={getEventImageUrl(event.title, event.id)}
+                    alt={event.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                <div className="p-5 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#E11D48]">
+                      {formatDate(event.startTime)}
+                    </span>
+                    <span className="text-gray-400 text-[11px] truncate max-w-[140px]">
+                      {event.venue}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-semibold text-gray-900 leading-snug line-clamp-1">
+                    {event.title}
+                  </h3>
+
+                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                    {event.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div className="px-5 pb-5 pt-3 border-t border-gray-100 flex items-center justify-between">
                 <AvailabilityBadge inventory={event.inventory} />
                 <Link
                   to={`/events/${event.id}`}
-                  className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 group"
+                  className="text-xs font-semibold text-gray-900 hover:text-[#E11D48] transition-colors"
                 >
-                  <span>Reserve</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  Reserve &rarr;
                 </Link>
               </div>
             </div>
@@ -306,146 +330,37 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 5. Community Testimonials Section                                      */}
+      {/* 5. Testimonials (Restrained Two-Column SaaS Quotes)                    */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="py-20 lg:py-24 bg-slate-50 relative overflow-hidden border-y border-slate-200">
-        {/* Subtle Watermark Background */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-5">
-          <span className="text-[12vw] font-black uppercase tracking-widest text-slate-900">
-            EXPERIENCE
-          </span>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-            {/* Testimonial 1 */}
-            <div className="bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-slate-200/80 space-y-6">
-              <p className="text-base sm:text-lg text-slate-800 italic leading-relaxed">
-                &ldquo;EventFlow transformed our annual summit. Concurrency safety meant 500 tickets sold out in 4 minutes without a single duplicate reservation or database conflict.&rdquo;
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-sm border border-rose-200">
-                  AP
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Ananya Patel</h4>
-                  <p className="text-xs text-slate-500">Director of Events, CloudNext</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Testimonial 2 */}
-            <div className="bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-slate-200/80 space-y-6">
-              <p className="text-base sm:text-lg text-slate-800 italic leading-relaxed">
-                &ldquo;The two-minute TTL hold countdown gave our attendees peace of mind. They could complete their registration knowing their seat was strictly reserved in real-time.&rdquo;
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm border border-amber-200">
-                  MR
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Marcus Reed</h4>
-                  <p className="text-xs text-slate-500">Principal Architect, SystemsTech</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------------- */}
-      {/* 6. Spotlight / Highlights Section with Split Color Backdrop           */}
-      {/* ---------------------------------------------------------------------- */}
-      <section className="py-20 lg:py-28 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-xl mx-auto mb-14">
-            <span className="inline-block px-3 py-1 rounded-sm text-[10px] font-extrabold uppercase tracking-widest bg-rose-600 text-white mb-3">
-              SPOTLIGHT
+      <section className="py-20 bg-[#F8FAFC] border-y border-gray-200/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-xl mx-auto text-center mb-14">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#E11D48]">
+              Community
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Event Highlights
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-1">
+              Trusted by Organizers and Attendees
             </h2>
           </div>
 
-          {/* Cards over vibrant gradient backdrop ribbon */}
-          <div className="relative">
-            {/* Background gradient decorative ribbon */}
-            <div className="absolute top-1/2 left-0 right-0 h-44 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 rounded-2xl -translate-y-1/2 -z-10 shadow-lg" />
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-              {/* Card 1 */}
-              <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-slate-200 flex flex-col group hover:-translate-y-1 transition-transform duration-300">
-                <div className="aspect-16/10 overflow-hidden">
-                  <img
-                    src={EVENT_IMAGES.glassFacade}
-                    alt="Architecture & Design"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-base mb-2">
-                      High-Capacity Architecture Summits
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
-                      Explore multi-track technological gatherings focusing on distributed consensus, microservices, and scale.
-                    </p>
-                  </div>
-                  <div className="text-[11px] font-semibold text-rose-600 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span>By EventFlow Editorial</span>
-                    <Link to="/events" className="hover:underline">Read More &rarr;</Link>
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200/90 shadow-xs space-y-4">
+              <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                &ldquo;EventFlow transformed our annual summit. Concurrency safety meant 500 tickets sold out in minutes without a single duplicate reservation or database conflict.&rdquo;
+              </p>
+              <div className="pt-2 border-t border-gray-100">
+                <p className="text-xs font-semibold text-gray-900">Ananya Patel</p>
+                <p className="text-[11px] text-gray-500">Director of Events, CloudNext</p>
               </div>
+            </div>
 
-              {/* Card 2 */}
-              <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-slate-200 flex flex-col group hover:-translate-y-1 transition-transform duration-300">
-                <div className="aspect-16/10 overflow-hidden">
-                  <img
-                    src={EVENT_IMAGES.neonInterior}
-                    alt="Creative Masterclasses"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-base mb-2">
-                      Creative Design & UI Engineering
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
-                      Hands-on masterclasses in modern design systems, fluid motion, and responsive frontend architecture.
-                    </p>
-                  </div>
-                  <div className="text-[11px] font-semibold text-rose-600 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span>By Studio Insights</span>
-                    <Link to="/events" className="hover:underline">Read More &rarr;</Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3 */}
-              <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-slate-200 flex flex-col group hover:-translate-y-1 transition-transform duration-300">
-                <div className="aspect-16/10 overflow-hidden">
-                  <img
-                    src={EVENT_IMAGES.honeycombCeiling}
-                    alt="Exclusive Gatherings"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-base mb-2">
-                      Exclusive Engineering Masterclasses
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
-                      Intimate cohorts with industry leaders exploring real-world engineering and zero-downtime deployments.
-                    </p>
-                  </div>
-                  <div className="text-[11px] font-semibold text-rose-600 flex items-center justify-between pt-3 border-t border-slate-100">
-                    <span>By Tech Forum</span>
-                    <Link to="/events" className="hover:underline">Read More &rarr;</Link>
-                  </div>
-                </div>
+            <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200/90 shadow-xs space-y-4">
+              <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                &ldquo;The two-minute TTL hold countdown gave our attendees peace of mind. They could complete registration knowing their seat was strictly reserved in real-time.&rdquo;
+              </p>
+              <div className="pt-2 border-t border-gray-100">
+                <p className="text-xs font-semibold text-gray-900">Marcus Reed</p>
+                <p className="text-[11px] text-gray-500">Principal Architect, SystemsTech</p>
               </div>
             </div>
           </div>
@@ -453,83 +368,126 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 7. Platform Call to Action Banner                                     */}
+      {/* 6. Event Highlights (Editorial 3-Column Grid)                         */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="py-16 text-center max-w-4xl mx-auto px-4">
-        <span className="inline-block px-3 py-1 rounded-sm text-[10px] font-extrabold uppercase tracking-widest bg-rose-600 text-white mb-3">
-          STAY IN THE FLOW
-        </span>
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-          Get exclusive access to our events and happenings.
-        </h2>
-        <p className="text-sm text-slate-600 mb-8 max-w-lg mx-auto">
-          Limited seats are allocated on a first-come, first-served basis with real-time seat lock protection.
-        </p>
-        <Link
-          to="/events"
-          className="inline-block px-8 py-3.5 rounded-md text-xs font-bold uppercase tracking-wider bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-900/20 hover:shadow-lg transition-all"
-        >
-          Explore Upcoming Events
-        </Link>
+      <section className="py-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="mb-12">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#E11D48]">
+            Spotlight
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mt-1">
+            Event Highlights
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            Curated gatherings across technology, design, and engineering.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                <img
+                  src={EVENT_IMAGES.glassFacade}
+                  alt="High-Capacity Architecture"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-5 space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  High-Capacity Architecture Summits
+                </h3>
+                <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                  Multi-track technological gatherings focusing on distributed consensus, microservices, and scale.
+                </p>
+              </div>
+            </div>
+            <div className="p-5 pt-0">
+              <Link to="/events" className="text-xs font-medium text-[#E11D48] hover:underline">
+                Explore summits &rarr;
+              </Link>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                <img
+                  src={EVENT_IMAGES.neonInterior}
+                  alt="Design & UI"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-5 space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Creative Design &amp; UI Engineering
+                </h3>
+                <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                  Hands-on masterclasses in modern design systems, fluid motion, and responsive frontend architecture.
+                </p>
+              </div>
+            </div>
+            <div className="p-5 pt-0">
+              <Link to="/events" className="text-xs font-medium text-[#E11D48] hover:underline">
+                Explore masterclasses &rarr;
+              </Link>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div className="aspect-[16/10] overflow-hidden bg-gray-100">
+                <img
+                  src={EVENT_IMAGES.honeycombCeiling}
+                  alt="Engineering Cohorts"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-5 space-y-2">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Exclusive Engineering Masterclasses
+                </h3>
+                <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                  Intimate cohorts with industry leaders exploring real-world reliability and zero-downtime deployments.
+                </p>
+              </div>
+            </div>
+            <div className="p-5 pt-0">
+              <Link to="/events" className="text-xs font-medium text-[#E11D48] hover:underline">
+                Explore cohorts &rarr;
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ---------------------------------------------------------------------- */}
-      {/* 8. Dual-Action Community & Organizer Banner                            */}
+      {/* 7. Final Call to Action (Minimal, Restrained SaaS CTA)                */}
       {/* ---------------------------------------------------------------------- */}
-      <section className="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-            {/* Left: Email Subscription */}
-            <div className="space-y-4">
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Join Our EventFlow Community
-              </h3>
-              <p className="text-xs sm:text-sm text-white/90 max-w-md">
-                Be the first to know about new event releases, keynote speakers, and limited seat reservations.
-              </p>
-
-              {subscribed ? (
-                <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2.5 rounded-lg text-xs font-semibold text-white">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                  <span>You are subscribed to EventFlow notifications!</span>
-                </div>
-              ) : (
-                <form onSubmit={handleSubscribe} className="flex max-w-md gap-2">
-                  <input
-                    type="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="Your email address"
-                    className="flex-1 px-4 py-2.5 rounded-md bg-white text-slate-900 text-xs font-medium placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-950"
-                  />
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-md bg-slate-950 hover:bg-slate-900 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shrink-0 shadow-md"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Join</span>
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* Right: Become a Member / Organizer */}
-            <div className="space-y-4 md:border-l md:border-white/25 md:pl-10">
-              <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Host an Event on EventFlow
-              </h3>
-              <p className="text-xs sm:text-sm text-white/90 max-w-md">
-                Manage inventory with real-time hold protection, automatic seat expiration, and verified attendee tracking.
-              </p>
-              <div>
-                <Link
-                  to="/register"
-                  className="inline-block px-6 py-3 rounded-md bg-slate-950 hover:bg-slate-900 text-white text-xs font-bold uppercase tracking-wider shadow-md transition-colors"
-                >
-                  Become an Organizer
-                </Link>
-              </div>
-            </div>
+      <section className="py-20 bg-[#F8FAFC] border-t border-gray-200/80 text-center">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-4">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#E11D48]">
+            Get Started
+          </span>
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 tracking-tight">
+            Ready to experience your next event?
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-600 max-w-xl mx-auto leading-relaxed">
+            Discover limited-capacity summits and reserve your seat with guaranteed concurrency safety and instant confirmation.
+          </p>
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/events"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-xs font-semibold text-white bg-gray-900 hover:bg-black transition-colors"
+            >
+              Explore All Events
+            </Link>
+            <Link
+              to="/register"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-xs font-semibold text-gray-700 hover:text-gray-900 bg-white border border-gray-300 hover:border-gray-400 transition-colors"
+            >
+              Become an Organizer
+            </Link>
           </div>
         </div>
       </section>

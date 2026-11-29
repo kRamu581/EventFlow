@@ -12,44 +12,28 @@ export const Navbar: React.FC = () => {
   const isActive = (path: string) => location.pathname === path;
 
   return (
-    <nav className="bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Brand Logo */}
+    <nav className="bg-white/95 backdrop-blur-sm border-b border-gray-200/80 sticky top-0 z-40">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex justify-between items-center h-16">
+          {/* Brand Logo & Left Nav */}
           <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 via-pink-600 to-amber-500 flex items-center justify-center text-white shadow-md shadow-rose-900/20 group-hover:scale-105 transition-transform">
-                <Ticket className="w-5 h-5" />
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="w-7 h-7 rounded-lg bg-[#E11D48] flex items-center justify-center text-white shadow-xs">
+                <Ticket className="w-3.5 h-3.5" />
               </div>
-              <div className="flex flex-col">
-                <span className="font-extrabold text-2xl tracking-tighter text-slate-900 leading-none">
-                  EVENT<span className="text-rose-600">FLOW</span>
-                </span>
-                <span className="text-[9px] uppercase tracking-widest font-semibold text-slate-400">
-                  Discover &bull; Connect &bull; Experience
-                </span>
-              </div>
+              <span className="font-bold text-base text-gray-900 tracking-tight">
+                Event<span className="text-[#E11D48]">Flow</span>
+              </span>
             </Link>
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center space-x-1">
               <Link
-                to="/"
-                className={`px-3 py-2 text-sm font-semibold transition-colors ${
-                  isActive('/')
-                    ? 'text-rose-600 font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Home
-              </Link>
-
-              <Link
                 to="/events"
-                className={`px-3 py-2 text-sm font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                   isActive('/events')
-                    ? 'text-rose-600 font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'text-gray-900 bg-gray-100 font-semibold'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 Browse Events
@@ -57,10 +41,10 @@ export const Navbar: React.FC = () => {
 
               <Link
                 to="/calendar"
-                className={`px-3 py-2 text-sm font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                   isActive('/calendar')
-                    ? 'text-rose-600 font-bold'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'text-gray-900 bg-gray-100 font-semibold'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 Calendar
@@ -69,10 +53,10 @@ export const Navbar: React.FC = () => {
               {isAuthenticated && (
                 <Link
                   to="/bookings"
-                  className={`px-3 py-2 text-sm font-semibold transition-colors ${
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                     isActive('/bookings')
-                      ? 'text-rose-600 font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-gray-900 bg-gray-100 font-semibold'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
                   My Bookings
@@ -82,10 +66,10 @@ export const Navbar: React.FC = () => {
               {isOrganizer && (
                 <Link
                   to="/organizer"
-                  className={`px-3 py-2 text-sm font-semibold transition-colors ${
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                     isActive('/organizer')
-                      ? 'text-rose-600 font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'text-gray-900 bg-gray-100 font-semibold'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                   }`}
                 >
                   Organizer Portal
@@ -99,10 +83,10 @@ export const Navbar: React.FC = () => {
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
                 <div className="text-right">
-                  <p className="text-xs font-bold text-slate-800 leading-tight">
+                  <p className="text-xs font-semibold text-gray-900 leading-tight">
                     {user?.firstName} {user?.lastName}
                   </p>
-                  <p className="text-[10px] uppercase font-semibold text-rose-600">
+                  <p className="text-[10px] text-gray-500 font-medium">
                     {isOrganizer ? 'Organizer' : 'Member'}
                   </p>
                 </div>
@@ -112,7 +96,7 @@ export const Navbar: React.FC = () => {
                     logout();
                     navigate('/events');
                   }}
-                  className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
                   title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
@@ -120,23 +104,23 @@ export const Navbar: React.FC = () => {
 
                 <Link
                   to="/events"
-                  className="ml-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 shadow-md shadow-rose-900/20 hover:shadow-lg transition-all"
+                  className="px-3.5 py-1.5 rounded-md text-xs font-medium text-white bg-gray-900 hover:bg-black transition-colors"
                 >
                   Reserve Seats
                 </Link>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+                  className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
                 >
                   Sign In
                 </Link>
 
                 <Link
                   to="/register"
-                  className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 shadow-sm shadow-rose-900/20 hover:shadow-md transition-all"
+                  className="px-3.5 py-1.5 rounded-md text-xs font-medium text-white bg-gray-900 hover:bg-black transition-colors"
                 >
                   Join EventFlow
                 </Link>
@@ -148,10 +132,10 @@ export const Navbar: React.FC = () => {
           <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -159,25 +143,18 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50"
-          >
-            Home
-          </Link>
+        <div className="md:hidden border-b border-gray-200 bg-white px-4 pt-3 pb-5 space-y-2">
           <Link
             to="/events"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Browse Events
           </Link>
           <Link
             to="/calendar"
             onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Calendar
           </Link>
@@ -186,7 +163,7 @@ export const Navbar: React.FC = () => {
             <Link
               to="/bookings"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50"
+              className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               My Bookings
             </Link>
@@ -196,13 +173,13 @@ export const Navbar: React.FC = () => {
             <Link
               to="/organizer"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50"
+              className="block px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Organizer Portal
             </Link>
           )}
 
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
             {isAuthenticated ? (
               <button
                 onClick={() => {
@@ -210,26 +187,26 @@ export const Navbar: React.FC = () => {
                   setMobileMenuOpen(false);
                   navigate('/events');
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2"
+                className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-2"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out ({user?.email})
               </button>
             ) : (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2 pt-1">
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-lg border border-slate-200 text-sm font-bold text-slate-800"
+                  className="w-full text-center py-2 rounded-md border border-gray-200 text-xs font-semibold text-gray-800"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-lg bg-rose-600 text-sm font-bold text-white shadow-sm"
+                  className="w-full text-center py-2 rounded-md bg-gray-900 text-xs font-semibold text-white"
                 >
-                  Register
+                  Join EventFlow
                 </Link>
               </div>
             )}
