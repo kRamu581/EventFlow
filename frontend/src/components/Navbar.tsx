@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Ticket, LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, isOrganizer, logout } = useAuth();
@@ -18,12 +18,11 @@ export const Navbar: React.FC = () => {
           {/* Brand Logo & Left Nav */}
           <div className="flex items-center gap-8">
             <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-7 h-7 rounded-lg bg-[#E11D48] flex items-center justify-center text-white shadow-xs">
-                <Ticket className="w-3.5 h-3.5" />
-              </div>
-              <span className="font-bold text-base text-gray-900 tracking-tight">
-                Event<span className="text-[#E11D48]">Flow</span>
-              </span>
+              <img
+                src="/eventflow-logo.png"
+                alt="EventFlow"
+                className="h-7 w-auto object-contain"
+              />
             </Link>
 
             {/* Desktop Navigation Links */}

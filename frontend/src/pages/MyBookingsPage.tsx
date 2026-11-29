@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { BookingResponse } from '../types';
 import { bookingService, getErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EventTicketModal } from '../components/EventTicketModal';
 import {
   Ticket,
   Calendar,
@@ -19,12 +21,14 @@ import {
 
 export const MyBookingsPage: React.FC = () => {
   const { showToast } = useToast();
+  const { user } = useAuth();
   const [bookings, setBookings] = useState<BookingResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Cancellation modal state
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
+  const [ticketBooking, setTicketBooking] = useState<BookingResponse | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
   const fetchBookings = useCallback(async () => {
@@ -181,19 +185,29 @@ export const MyBookingsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 border-t md:border-t-0 pt-4 md:pt-0">
+                <div className="flex items-center gap-2 border-t md:border-t-0 pt-4 md:pt-0">
+                  {isConfirmed && (
+                    <button
+                      onClick={() => setTicketBooking(booking)}
+                      className="px-3.5 py-2 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+                    >
+                      <Ticket className="w-3.5 h-3.5 text-[#E11D48]" />
+                      <span>View Ticket</span>
+                    </button>
+                  )}
+
                   <Link
                     to={`/events/${booking.eventId}`}
-                    className="p-2.5 text-slate-600 hover:text-brand-600 hover:bg-brand-50 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors"
+                    className="p-2 text-slate-600 hover:text-gray-900 hover:bg-slate-100 rounded-xl text-xs font-semibold flex items-center gap-1 transition-colors"
                   >
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="w-3.5 h-3.5" />
                     <span>View Event</span>
                   </Link>
 
                   {isConfirmed && (
                     <button
                       onClick={() => setSelectedBooking(booking)}
-                      className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                      className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
                     >
                       <Ban className="w-3.5 h-3.5" />
                       <span>Cancel Booking</span>
@@ -217,6 +231,18 @@ export const MyBookingsPage: React.FC = () => {
         isLoading={isCancelling}
         onConfirm={handleCancelBooking}
         onCancel={() => setSelectedBooking(null)}
+      />
+
+      {/* Digital Event Ticket Pass (Apple Wallet Style Modal) */}
+      <EventTicketModal
+        isOpen={!!ticketBooking}
+        onClose={() => setTicketBooking(null)}
+        booking={ticketBooking}
+        event={null}
+        attendeeName={
+          ticketBooking?.userName ||
+          (user ? `${user.firstName} ${user.lastName}` : undefined)
+        }
       />
     </div>
   );

@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { AvailabilityBadge } from '../components/AvailabilityBadge';
 import { CountdownTimer } from '../components/CountdownTimer';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { EventTicketModal } from '../components/EventTicketModal';
 import { EVENT_IMAGES, getEventImageUrl } from '../utils/eventImages';
 import {
   Calendar,
@@ -43,6 +44,7 @@ export const EventDetailPage: React.FC = () => {
   const [isConfirming, setIsConfirming] = useState(false);
   const [confirmationError, setConfirmationError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingResponse | null>(null);
+  const [showTicketModal, setShowTicketModal] = useState(false);
 
   // Cancellation modal state
   const [showCancelHoldModal, setShowCancelHoldModal] = useState(false);
@@ -148,7 +150,8 @@ export const EventDetailPage: React.FC = () => {
       const booking = await holdService.confirmHold(activeHold.holdReference, currentKey);
       setConfirmedBooking(booking);
       setActiveHold(null);
-      showToast('Booking successfully confirmed!', 'success');
+      setShowTicketModal(true);
+      showToast('Booking successfully confirmed! Digital ticket issued.', 'success');
       await fetchEventDetails();
     } catch (err) {
       const msg = getErrorMessage(err);
@@ -409,13 +412,23 @@ export const EventDetailPage: React.FC = () => {
                   </div>
                 </div>
 
-                <Link
-                  to="/bookings"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
-                >
-                  <Ticket className="w-4 h-4" />
-                  <span>View in My Bookings &rarr;</span>
-                </Link>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowTicketModal(true)}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
+                  >
+                    <Ticket className="w-4 h-4 text-[#E11D48]" />
+                    <span>View Digital Ticket Pass</span>
+                  </button>
+
+                  <Link
+                    to="/bookings"
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-xs font-semibold shadow-2xs transition-colors"
+                  >
+                    <span>View in My Bookings &rarr;</span>
+                  </Link>
+                </div>
               </div>
             )}
 
@@ -580,6 +593,18 @@ export const EventDetailPage: React.FC = () => {
         isLoading={isCancellingHold}
         onConfirm={handleCancelHold}
         onCancel={() => setShowCancelHoldModal(false)}
+      />
+
+      {/* Digital Event Ticket Pass (Apple Wallet Style Modal) */}
+      <EventTicketModal
+        isOpen={showTicketModal}
+        onClose={() => setShowTicketModal(false)}
+        booking={confirmedBooking}
+        event={event}
+        attendeeName={
+          confirmedBooking?.userName ||
+          (user ? `${user.firstName} ${user.lastName}` : undefined)
+        }
       />
     </div>
   );

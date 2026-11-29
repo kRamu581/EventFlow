@@ -26,10 +26,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         <div className="hidden lg:flex lg:col-span-5 bg-gray-900 text-white p-10 flex-col justify-between relative overflow-hidden">
           <div className="relative z-10">
             <Link to="/" className="inline-flex items-center gap-2 mb-10">
-              <span className="w-8 h-8 rounded-lg bg-[#E11D48] text-white flex items-center justify-center font-black text-sm tracking-wider shadow-xs">
-                EF
-              </span>
-              <span className="text-xl font-bold tracking-tight text-white">EventFlow</span>
+              <img
+                src="/eventflow-logo.png"
+                alt="EventFlow"
+                className="h-8 w-auto object-contain brightness-0 invert"
+              />
             </Link>
 
             <div className="space-y-6">
@@ -76,10 +77,11 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             {/* Mobile Brand Header */}
             <div className="lg:hidden text-center mb-6">
               <Link to="/" className="inline-flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-[#E11D48] text-white flex items-center justify-center font-black text-sm tracking-wider">
-                  EF
-                </span>
-                <span className="text-xl font-bold tracking-tight text-gray-900">EventFlow</span>
+                <img
+                  src="/eventflow-logo.png"
+                  alt="EventFlow"
+                  className="h-8 w-auto object-contain mx-auto"
+                />
               </Link>
             </div>
 

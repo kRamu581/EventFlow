@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Ticket, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -10,12 +10,11 @@ export const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-3">
             <Link to="/" className="inline-flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-[#E11D48] flex items-center justify-center text-white">
-                <Ticket className="w-3 h-3" />
-              </div>
-              <span className="font-bold text-sm tracking-tight text-white">
-                Event<span className="text-[#E11D48]">Flow</span>
-              </span>
+              <img
+                src="/eventflow-logo.png"
+                alt="EventFlow"
+                className="h-6 w-auto object-contain brightness-0 invert"
+              />
             </Link>
 
             <p className="text-gray-400 max-w-sm leading-relaxed text-xs">
