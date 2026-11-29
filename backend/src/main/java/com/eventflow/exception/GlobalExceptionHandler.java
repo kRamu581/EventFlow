@@ -28,6 +28,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ErrorResponse> handleIdempotencyConflict(IdempotencyConflictException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.CONFLICT.value())
+                .error("Idempotency Conflict")
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(Instant.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
     @ExceptionHandler(SeatUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleSeatUnavailable(SeatUnavailableException ex, HttpServletRequest request) {
         ErrorResponse error = ErrorResponse.builder()
@@ -80,6 +92,75 @@ public class GlobalExceptionHandler {
                 .timestamp(Instant.now())
                 .build();
         return ResponseEntity.badRequest().body(error);
+    }
+
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(org.springframework.security.authentication.BadCredentialsException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
+                .message("Invalid email or password")
+                .path(request.getRequestURI())
+                .timestamp(Instant.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        String errorName = "Data Integrity Conflict";
+        String message = "A concurrent operation or constraint conflict occurred. Please retry your request.";
+
+        Throwable rootCause = ex.getRootCause();
+        String constraintName = null;
+        String sqlState = null;
+
+        if (ex.getCause() instanceof org.hibernate.exception.ConstraintViolationException cve) {
+            constraintName = cve.getConstraintName();
+            sqlState = cve.getSQLState();
+        } else if (rootCause instanceof java.sql.SQLException se) {
+            sqlState = se.getSQLState();
+        }
+
+        if ("23514".equals(sqlState) || (constraintName != null && constraintName.toLowerCase().contains("chk_"))) {
+            status = HttpStatus.BAD_REQUEST;
+            errorName = "Check Constraint Violation";
+            message = "Operation violated database check constraint" + (constraintName != null ? " (" + constraintName + ")" : "") + ".";
+        } else if ("23503".equals(sqlState) || (constraintName != null && constraintName.toLowerCase().contains("fk_"))) {
+            status = HttpStatus.BAD_REQUEST;
+            errorName = "Foreign Key Violation";
+            message = "Referenced entity does not exist or cannot be modified due to dependent records.";
+        } else if ("23502".equals(sqlState)) {
+            status = HttpStatus.BAD_REQUEST;
+            errorName = "Not Null Violation";
+            message = "A required database field was missing or null.";
+        } else if ("23505".equals(sqlState) || (constraintName != null && (constraintName.toLowerCase().contains("uk_") || constraintName.toLowerCase().contains("unique")))) {
+            status = HttpStatus.CONFLICT;
+            errorName = "Duplicate Resource Conflict";
+            message = "A resource with these unique properties already exists or a concurrent write occurred.";
+        }
+
+        ErrorResponse error = ErrorResponse.builder()
+                .status(status.value())
+                .error(errorName)
+                .message(message)
+                .path(request.getRequestURI())
+                .timestamp(Instant.now())
+                .build();
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.CONFLICT.value())
+                .error(HttpStatus.CONFLICT.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .timestamp(Instant.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

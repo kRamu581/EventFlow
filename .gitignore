@@ -30,10 +30,14 @@ target/
 .DS_Store
 Thumbs.db
 
-# Frontend
+# Frontend & Environment Variables
 node_modules/
 dist/
+.env
 .env.local
+.env.*.local
+*.env
+secrets/
 
 # Docker volume data
 data/

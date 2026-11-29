@@ -1,7 +1,7 @@
 package com.eventflow.enums;
 
 public enum HoldStatus {
-    HELD,
+    ACTIVE,
     CONFIRMED,
     EXPIRED,
     CANCELLED

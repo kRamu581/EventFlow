@@ -1,0 +1,103 @@
+name: EventFlow CI/CD Pipeline
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Backend Build, Unit & PostgreSQL Concurrency Integration Tests
+  # ----------------------------------------------------------------------------
+  backend:
+    name: Backend (Java 21, Spring Boot & PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eventflow_db
+          POSTGRES_USER: eventflow_user
+          POSTGRES_PASSWORD: eventflow_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Verify Docker is active for Testcontainers
+        run: |
+          docker --version
+          docker info
+
+      - name: Run Maven Build and PostgreSQL Concurrency Integration Tests
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: eventflow_db
+          DB_USER: eventflow_user
+          DB_PASSWORD: eventflow_secret
+          JWT_SECRET: EventFlowSecureSigningKeyWithAtLeast512BitsOfEntropyForProductionUse2026SecureKey
+        run: |
+          mvn clean verify -B
+
+      - name: Upload Surefire Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-reports
+          path: backend/target/surefire-reports/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Frontend Lint, Vitest Unit Tests & Production Build
+  # ----------------------------------------------------------------------------
+  frontend:
+    name: Frontend (React 19, TypeScript, Vitest & Vite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Vitest Unit & Integration Tests
+        working-directory: frontend
+        run: npm run test
+
+      - name: Run Production Vite Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload Production Frontend Dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          retention-days: 7
