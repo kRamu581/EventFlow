@@ -17,22 +17,30 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserSummary | null>(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('user');
+      if (!saved || saved === 'undefined' || saved === 'null') return null;
+      return JSON.parse(saved);
+    } catch {
+      localStorage.removeItem('user');
+      return null;
+    }
   });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
+  const [token, setToken] = useState<string | null>(() => {
+    const t = localStorage.getItem('token');
+    return t && t !== 'undefined' && t !== 'null' ? t : null;
+  });
   const [isLoading, setIsLoading] = useState<boolean>(() => {
-    // If we have token and cached user, don't block initial render
     const storedToken = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
-    return !!storedToken && !storedUser;
+    return !!storedToken && storedToken !== 'undefined' && !storedUser;
   });
 
   // Validate session on mount
   useEffect(() => {
     const initAuth = async () => {
       const storedToken = localStorage.getItem('token');
-      if (storedToken && typeof authService?.getCurrentUser === 'function') {
+      if (storedToken && storedToken !== 'undefined' && storedToken !== 'null' && typeof authService?.getCurrentUser === 'function') {
         try {
           const currentUser = await authService.getCurrentUser();
           if (currentUser) {
@@ -58,10 +66,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = useCallback(async (credentials: LoginRequest) => {
     try {
       const res = await authService.login(credentials);
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('user', JSON.stringify(res.user));
-      setToken(res.token);
-      setUser(res.user);
+      if (res && res.token) {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
+        setToken(res.token);
+        setUser(res.user);
+      }
     } catch (err) {
       throw new Error(getErrorMessage(err));
     }
@@ -69,15 +79,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = useCallback(async (data: RegisterRequest) => {
     try {
-      const res = await authService.register(data);
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('user', JSON.stringify(res.user));
-      setToken(res.token);
-      setUser(res.user);
+      const res: any = await authService.register(data);
+      // If registration returns JWT and user (e.g. test mock), store directly
+      if (res && res.token && res.user) {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
+        setToken(res.token);
+        setUser(res.user);
+      } else {
+        // Real Spring Boot backend returns UserSummaryDto on register;
+        // automatically log the user in to establish JWT session seamlessly
+        await login({ email: data.email, password: data.password });
+      }
     } catch (err) {
       throw new Error(getErrorMessage(err));
     }
-  }, []);
+  }, [login]);
 
   const logout = useCallback(() => {
     localStorage.removeItem('token');

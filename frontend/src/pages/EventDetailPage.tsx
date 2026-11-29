@@ -26,7 +26,7 @@ import {
 export const EventDetailPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { showToast } = useToast();
 
   const [event, setEvent] = useState<EventResponse | null>(null);
@@ -401,7 +401,11 @@ export const EventDetailPage: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-gray-500">Attendee:</span>{' '}
-                    <span className="text-gray-900">{confirmedBooking.userName}</span>
+                    <span className="text-gray-900">
+                      {confirmedBooking.userName ||
+                        `${user?.firstName || ''} ${user?.lastName || ''}`.trim() ||
+                        'Registered Attendee'}
+                    </span>
                   </div>
                 </div>
 
