@@ -153,7 +153,7 @@ export const EventsPage: React.FC = () => {
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div className="text-xs text-slate-500">
-                  Capacity: <span className="font-semibold text-slate-800">{event.inventory?.capacity ?? event.capacity ?? 0}</span>
+                  Capacity: <span className="font-semibold text-slate-800">{event.inventory.capacity}</span>
                 </div>
                 <Link
                   to={`/events/${event.id}`}

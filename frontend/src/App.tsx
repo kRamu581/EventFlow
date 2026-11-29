@@ -2,8 +2,10 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { EventsPage } from './pages/EventsPage';
@@ -16,11 +18,11 @@ function App() {
     <Router>
       <ToastProvider>
         <AuthProvider>
-          <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+          <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-rose-500 selection:text-white">
             <Navbar />
             <main className="flex-1">
               <Routes>
-                <Route path="/" element={<Navigate to="/events" replace />} />
+                <Route path="/" element={<HomePage />} />
                 <Route path="/events" element={<EventsPage />} />
                 <Route path="/events/:eventId" element={<EventDetailPage />} />
                 <Route path="/login" element={<LoginPage />} />
@@ -47,22 +49,11 @@ function App() {
                 />
 
                 {/* Catch-all */}
-                <Route path="*" element={<Navigate to="/events" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
 
-            <footer className="bg-white border-t border-slate-200 py-6">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-                <div>
-                  <span className="font-bold text-slate-700">EventFlow</span> &copy; 2026. Snovasys Fresher Hiring Challenge.
-                </div>
-                <div className="flex items-center gap-4">
-                  <span>Concurrency-Guaranteed Seat Allocation</span>
-                  <span>•</span>
-                  <span>Flyway & PostgreSQL Powered</span>
-                </div>
-              </div>
-            </footer>
+            <Footer />
           </div>
         </AuthProvider>
       </ToastProvider>
