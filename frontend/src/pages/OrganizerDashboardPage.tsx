@@ -186,67 +186,67 @@ export const OrganizerDashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-200">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800">
-              Organizer Space
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[11px] font-bold tracking-widest text-[#E11D48] uppercase bg-rose-50 px-2.5 py-0.5 rounded border border-rose-100">
+              Organizer Workspace
             </span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Organizer Dashboard</h1>
-          <p className="text-slate-600 mt-1">
-            Create events, monitor seat inventory reconciliation, and manage bookings
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Organizer Dashboard</h1>
+          <p className="text-gray-500 text-sm mt-1">
+            Create events, monitor seat inventory reconciliation, and manage bookings with atomic concurrency
           </p>
         </div>
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold shadow-md transition-all self-start md:self-auto"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-medium shadow-sm transition-all self-start md:self-auto cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 text-[#E11D48]" />
           <span>Create New Event</span>
         </button>
       </div>
 
       {/* Aggregate Metrics Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Events</span>
-            <Layers className="w-4 h-4 text-brand-600" />
+        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-gray-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Events</span>
+            <Layers className="w-4 h-4 text-gray-700" />
           </div>
-          <div className="text-2xl font-bold text-slate-900">{totalEvents}</div>
+          <div className="text-2xl font-bold text-gray-900">{totalEvents}</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Seats</span>
-            <Users className="w-4 h-4 text-slate-600" />
+        <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-gray-500 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Seats</span>
+            <Users className="w-4 h-4 text-gray-700" />
           </div>
-          <div className="text-2xl font-bold text-slate-900">{totalCapacity}</div>
+          <div className="text-2xl font-bold text-gray-900">{totalCapacity}</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-2xs">
+        <div className="bg-white p-5 rounded-xl border border-emerald-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-emerald-700 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Available</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Available</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           </div>
           <div className="text-2xl font-bold text-emerald-600">{totalAvailable}</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-amber-200 shadow-2xs">
+        <div className="bg-white p-5 rounded-xl border border-amber-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-amber-700 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Held (TTL)</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">Held (TTL)</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-bold text-amber-600">{totalHeld}</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-indigo-200 shadow-2xs col-span-2 md:col-span-1">
+        <div className="bg-white p-5 rounded-xl border border-indigo-200/80 shadow-2xs col-span-2 md:col-span-1">
           <div className="flex items-center justify-between text-indigo-700 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Confirmed</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Confirmed</span>
             <CheckCircle2 className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="text-2xl font-bold text-indigo-600">{totalBooked}</div>
@@ -255,20 +255,20 @@ export const OrganizerDashboardPage: React.FC = () => {
 
       {/* Events Table / List */}
       {isLoading && (
-        <div className="min-h-[300px] flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
-          <p className="text-sm font-medium text-slate-500">Loading your organizer portfolio...</p>
+        <div className="min-h-[300px] flex flex-col items-center justify-center gap-3 bg-white border border-gray-200 rounded-xl">
+          <Loader2 className="w-7 h-7 animate-spin text-[#E11D48]" />
+          <p className="text-sm font-medium text-gray-500">Loading your organizer portfolio...</p>
         </div>
       )}
 
       {!isLoading && errorMessage && (
-        <div className="p-6 bg-rose-50 border border-rose-200 rounded-2xl text-center max-w-lg mx-auto">
-          <AlertCircle className="w-10 h-10 text-rose-600 mx-auto mb-2" />
-          <h3 className="text-lg font-bold text-rose-900 mb-1">Failed to load events</h3>
-          <p className="text-sm text-rose-700 mb-4">{errorMessage}</p>
+        <div className="p-8 bg-white border border-rose-200 rounded-xl text-center max-w-lg mx-auto shadow-2xs">
+          <AlertCircle className="w-10 h-10 text-[#E11D48] mx-auto mb-2" />
+          <h3 className="text-base font-bold text-gray-900 mb-1">Failed to load events</h3>
+          <p className="text-sm text-gray-500 mb-4">{errorMessage}</p>
           <button
             onClick={fetchOrganizerEvents}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-medium"
+            className="px-4 py-2 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-medium cursor-pointer"
           >
             Retry
           </button>
@@ -276,27 +276,27 @@ export const OrganizerDashboardPage: React.FC = () => {
       )}
 
       {!isLoading && !errorMessage && events.length === 0 && (
-        <div className="p-12 text-center bg-white border border-slate-200 rounded-2xl max-w-md mx-auto shadow-2xs">
-          <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-slate-900 mb-1">No Events Created Yet</h3>
-          <p className="text-sm text-slate-500 mb-6">
+        <div className="p-12 text-center bg-white border border-gray-200 rounded-xl max-w-md mx-auto shadow-2xs">
+          <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-gray-900 mb-1">No Events Created Yet</h3>
+          <p className="text-sm text-gray-500 mb-6">
             Get started by creating your first event. Seat inventory will be initialized automatically.
           </p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            Create Event
+            <Plus className="w-4 h-4 text-[#E11D48]" />
+            <span>Create Event</span>
           </button>
         </div>
       )}
 
       {!isLoading && !errorMessage && events.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+            <table className="w-full text-left text-sm text-gray-600">
+              <thead className="bg-[#F8FAFC] border-b border-gray-200 text-xs font-semibold uppercase text-gray-500 tracking-wider">
                 <tr>
                   <th className="px-6 py-4">Event Details</th>
                   <th className="px-6 py-4">Schedule & Venue</th>
@@ -307,23 +307,23 @@ export const OrganizerDashboardPage: React.FC = () => {
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-gray-100">
                 {events.map((event) => {
                   const hasReservations = event.inventory.heldSeats > 0 || event.inventory.bookedSeats > 0;
 
                   return (
-                    <tr key={event.id} className="hover:bg-slate-50/50 transition-colors">
+                    <tr key={event.id} className="hover:bg-gray-50/60 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="font-bold text-slate-900 text-base">{event.title}</div>
-                        <div className="text-xs text-slate-400 line-clamp-1 max-w-xs">{event.description}</div>
+                        <div className="font-semibold text-gray-900 text-sm">{event.title}</div>
+                        <div className="text-xs text-gray-400 line-clamp-1 max-w-xs">{event.description}</div>
                       </td>
 
-                      <td className="px-6 py-4 text-xs space-y-1">
-                        <div className="font-medium text-slate-800">{formatDate(event.startTime)}</div>
-                        <div className="text-slate-500">{event.venue}</div>
+                      <td className="px-6 py-4 text-xs space-y-0.5">
+                        <div className="font-medium text-gray-800">{formatDate(event.startTime)}</div>
+                        <div className="text-gray-500">{event.venue}</div>
                       </td>
 
-                      <td className="px-6 py-4 text-center font-bold text-slate-800">
+                      <td className="px-6 py-4 text-center font-bold text-gray-800">
                         {event.inventory.capacity}
                       </td>
 
@@ -346,27 +346,27 @@ export const OrganizerDashboardPage: React.FC = () => {
                       </td>
 
                       <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1.5">
                           <Link
                             to={`/events/${event.id}`}
-                            className="p-2 text-slate-500 hover:text-brand-600 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
                             title="View Public Page"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </Link>
                           <button
                             onClick={() => openEditModal(event)}
-                            className="p-2 text-slate-500 hover:text-amber-600 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
                             title="Edit Event"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => setDeletingEvent(event)}
-                            className={`p-2 rounded-lg transition-colors ${
+                            className={`p-1.5 rounded-lg transition-colors ${
                               hasReservations
-                                ? 'text-slate-300 cursor-not-allowed'
-                                : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50'
+                                ? 'text-gray-300 cursor-not-allowed'
+                                : 'text-gray-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer'
                             }`}
                             title={hasReservations ? 'Cannot delete event with active holds or bookings' : 'Delete Event'}
                           >
@@ -385,28 +385,28 @@ export const OrganizerDashboardPage: React.FC = () => {
 
       {/* CREATE EVENT MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-scale-up">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-              <h3 className="text-lg font-bold text-slate-900">Create New Event</h3>
+        <div className="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Create New Event</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {createError && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#E11D48]" />
                 <span>{createError}</span>
               </div>
             )}
 
             <form onSubmit={handleCreateSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Event Title
                 </label>
                 <input
@@ -415,12 +415,12 @@ export const OrganizerDashboardPage: React.FC = () => {
                   value={createForm.title}
                   onChange={(e) => setCreateForm({ ...createForm, title: e.target.value })}
                   placeholder="e.g. Snovasys Tech Conclave 2026"
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Description
                 </label>
                 <textarea
@@ -429,12 +429,12 @@ export const OrganizerDashboardPage: React.FC = () => {
                   value={createForm.description}
                   onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
                   placeholder="Detailed agenda and description of the event..."
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Venue / Location
                 </label>
                 <input
@@ -443,13 +443,13 @@ export const OrganizerDashboardPage: React.FC = () => {
                   value={createForm.venue}
                   onChange={(e) => setCreateForm({ ...createForm, venue: e.target.value })}
                   placeholder="e.g. Grand Auditorium, Cyber City"
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                     Start Time
                   </label>
                   <input
@@ -457,11 +457,11 @@ export const OrganizerDashboardPage: React.FC = () => {
                     required
                     value={createForm.startTime}
                     onChange={(e) => setCreateForm({ ...createForm, startTime: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                     End Time
                   </label>
                   <input
@@ -469,13 +469,13 @@ export const OrganizerDashboardPage: React.FC = () => {
                     required
                     value={createForm.endTime}
                     onChange={(e) => setCreateForm({ ...createForm, endTime: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Total Seat Capacity
                 </label>
                 <input
@@ -484,24 +484,24 @@ export const OrganizerDashboardPage: React.FC = () => {
                   required
                   value={createForm.capacity}
                   onChange={(e) => setCreateForm({ ...createForm, capacity: parseInt(e.target.value) || 1 })}
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isCreating}
-                  className="flex items-center gap-2 px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-medium shadow-sm disabled:opacity-50 cursor-pointer"
                 >
-                  {isCreating && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isCreating && <Loader2 className="w-4 h-4 animate-spin text-[#E11D48]" />}
                   <span>Publish Event</span>
                 </button>
               </div>
@@ -512,64 +512,64 @@ export const OrganizerDashboardPage: React.FC = () => {
 
       {/* EDIT EVENT MODAL */}
       {editingEvent && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-scale-up">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-              <h3 className="text-lg font-bold text-slate-900">Edit Event #{editingEvent.id}</h3>
+        <div className="fixed inset-0 z-50 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Edit Event #{editingEvent.id}</h3>
               <button
                 onClick={() => setEditingEvent(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {editError && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#E11D48]" />
                 <span>{editError}</span>
               </div>
             )}
 
             <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Title
                 </label>
                 <input
                   type="text"
                   value={editForm.title || ''}
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Description
                 </label>
                 <textarea
                   rows={3}
                   value={editForm.description || ''}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Venue
                 </label>
                 <input
                   type="text"
                   value={editForm.venue || ''}
                   onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })}
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
                   Capacity (Min {editingEvent.inventory.heldSeats + editingEvent.inventory.bookedSeats})
                 </label>
                 <input
@@ -577,27 +577,27 @@ export const OrganizerDashboardPage: React.FC = () => {
                   min={editingEvent.inventory.heldSeats + editingEvent.inventory.bookedSeats}
                   value={editForm.capacity || ''}
                   onChange={(e) => setEditForm({ ...editForm, capacity: parseInt(e.target.value) || 0 })}
-                  className="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-[11px] text-gray-500 mt-1">
                   Capacity cannot be reduced below current reservations ({editingEvent.inventory.heldSeats + editingEvent.inventory.bookedSeats}).
                 </p>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => setEditingEvent(null)}
-                  className="px-4 py-2 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isEditing}
-                  className="flex items-center gap-2 px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-sm disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-medium shadow-sm disabled:opacity-50 cursor-pointer"
                 >
-                  {isEditing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isEditing && <Loader2 className="w-4 h-4 animate-spin text-[#E11D48]" />}
                   <span>Save Changes</span>
                 </button>
               </div>

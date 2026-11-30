@@ -3,9 +3,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { MyBookingsPage } from '../pages/MyBookingsPage';
 import { ToastProvider } from '../context/ToastContext';
+import { AuthProvider } from '../context/AuthContext';
 import { bookingService } from '../services/api';
 
 vi.mock('../services/api', () => ({
+  authService: {
+    getCurrentUser: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
+  },
   bookingService: {
     getMyBookings: vi.fn(),
     cancelBooking: vi.fn(),
@@ -39,9 +45,11 @@ describe('Booking Cancellation Flow Tests', () => {
 
     render(
       <MemoryRouter>
-        <ToastProvider>
-          <MyBookingsPage />
-        </ToastProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <MyBookingsPage />
+          </ToastProvider>
+        </AuthProvider>
       </MemoryRouter>
     );
 
