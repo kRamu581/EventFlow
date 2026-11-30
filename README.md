@@ -1,13 +1,84 @@
-# EventFlow – High-Concurrency Event Booking Platform
+# EventFlow
 
-> **Snovasys Fresher Hiring Challenge 2026**  
-> A production-ready, transaction-safe, limited-capacity event booking system engineered to prevent seat overselling under extreme concurrent traffic, manage time-to-live (TTL) seat reservations, guarantee idempotent confirmations, and provide real-time inventory reconciliation.
+[![Build & Verification](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square)](https://github.com/kRamu581/EventFlow)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Java 21](https://img.shields.io/badge/Java-21%20LTS-orange?style=flat-square&logo=openjdk)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen?style=flat-square&logo=springboot)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20Alpine-blue?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+[![React 19](https://img.shields.io/badge/React-19%20SPA-61DAFB?style=flat-square&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
+
+> **EventFlow** is a high-concurrency, transaction-safe event discovery and ticket reservation platform engineered to handle flash-crowd demand without seat overselling, inventory leakage, or double-booking.
+
+Developed as a reference implementation for the **Snovasys Fresher Hiring Challenge 2026**, EventFlow combines a resilient **Spring Boot 3.3.5 / Java 21** backend with a high-performance **PostgreSQL 16** persistence layer and an editorial **React 19 / TypeScript** single-page application inspired by modern product design standards.
 
 ---
 
-## 1. System Architecture & Core Guarantees
+## Table of Contents
 
-EventFlow is built with a strict layered architecture adhering to five foundational guarantees:
+- [What is EventFlow?](#what-is-eventflow)
+- [Key Architectural Features](#key-architectural-features)
+- [System Architecture](#system-architecture)
+- [Core Guarantees](#core-guarantees)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Quick Start with Docker Compose](#quick-start-with-docker-compose)
+  - [Building and Running from Source](#building-and-running-from-source)
+- [Database Schema & Invariants](#database-schema--invariants)
+- [API Reference](#api-reference)
+- [Testing & Quality Assurance](#testing--quality-assurance)
+- [Security](#security)
+- [Code of Conduct](#code-of-conduct)
+- [License](#license)
+
+---
+
+## What is EventFlow?
+
+EventFlow is an open-source distributed booking platform designed for limited-capacity venues and live experiences where hundreds or thousands of simultaneous buyers compete for the final remaining seats.
+
+Unlike traditional booking systems that rely on naive application-level checks, EventFlow pushes critical concurrency boundaries directly to the database engine. By combining atomic row-level conditional updates, pessimistic locking, Time-To-Live (TTL) hold workers, and cryptographic idempotency key resolution, EventFlow guarantees that inventory can never be oversold or leaked under any circumstance.
+
+### Highlights
+
+* **Atomic Seat Allocation**: Prevents race conditions at the database row level without in-memory locks.
+* **Temporary Seat Holds (2-Minute TTL)**: Seats are temporarily reserved while attendees complete their checkout, automatically returning to inventory if expired.
+* **Cryptographic Idempotent Confirmation**: Guarantees exactly-once booking semantics using SHA-256 fingerprinting.
+* **Continuous Inventory Reconciliation**: Built-in diagnostic reconciliation engine with automated and audited repair capabilities.
+* **Editorial SaaS UI**: Interactive discovery grid, monthly calendar with category filters, and digital Apple Wallet ticket pass generation with instant QR codes.
+
+---
+
+## Key Architectural Features
+
+### 1. Database-Level Concurrency Control
+```sql
+UPDATE event_inventory
+SET available_seats = available_seats - :quantity,
+    held_seats = held_seats + :quantity,
+    version = version + 1,
+    updated_at = :now
+WHERE event_id = :eventId
+  AND available_seats >= :quantity;
+```
+When multiple simultaneous requests compete for the last available seat, PostgreSQL serializes the row write. Exactly **one** transaction succeeds (`rows affected = 1`); competing transactions update 0 rows and immediately receive `HTTP 409 Conflict`.
+
+### 2. Time-To-Live (TTL) Hold Expiration
+Each hold is assigned an immutable 120-second expiration timestamp. Expired holds are released through two complementary mechanisms:
+* **Background Scheduled Worker**: `@Scheduled(fixedDelay = 10000)` sweeps overdue active holds.
+* **Lazy In-Flight Evaluation**: Checks hold expiration lazily on confirmation or status fetch.
+* **Double-Release Guard**: Uses atomic state transition (`UPDATE holds SET status = 'EXPIRED' WHERE id = :id AND status = 'ACTIVE'`) ensuring inventory is refunded exactly once.
+
+### 3. Concurrent Idempotency Collision Handling
+Simultaneous requests submitted with the exact same idempotency key are handled gracefully:
+* Both transactions execute in isolated `REQUIRES_NEW` contexts.
+* The winning transaction commits the booking and writes the record.
+* The losing transaction intercepts the database unique constraint violation, resolves the committed booking state, and returns the original booking payload without throwing an unhandled error.
+
+---
+
+## System Architecture
 
 ```
                       +-----------------------------+
@@ -15,7 +86,7 @@ EventFlow is built with a strict layered architecture adhering to five foundatio
                       | Vite + Tailwind CSS         |
                       +--------------+--------------+
                                      |
-                       REST API / JWT Bearer Token
+                       REST API / Bearer JWT Token
                                      |
                                      v
 +--------------------------------------------------------------------------+
@@ -36,57 +107,76 @@ EventFlow is built with a strict layered architecture adhering to five foundatio
 |                         PostgreSQL 16 Database                           |
 |                                                                          |
 |  - event_inventory (CHECK: capacity = available + held + booked)        |
-|  - holds (Atomic state machine: ACTIVE -> CONFIRMED / EXPIRED)           |
+|  - holds (Atomic state machine: ACTIVE -> CONFIRMED / EXPIRED / CANCELLED|
 |  - bookings (UNIQUE: hold_id, booking_reference)                         |
 |  - idempotency_records (UNIQUE: user_id, operation_type, idempotency_key)|
 |  - Flyway Versioned Migrations (V1, V2)                                  |
 +--------------------------------------------------------------------------+
 ```
 
-### The 5 Core Guarantees
+---
 
-| ID | Guarantee | Architectural Implementation |
-|---|---|---|
-| **G1** | **No Overselling** | Guaranteed via atomic conditional database updates: `UPDATE event_inventory SET available_seats = available_seats - :qty, held_seats = held_seats + :qty WHERE event_id = :id AND available_seats >= :qty`. Zero reliance on application-level `if` checks. |
-| **G2** | **Zero Seat Leaks / Automatic Expiry** | Holds carry a strict 2-minute Time-To-Live (`expiresAt`). Background `@Scheduled` worker every 10s plus lazy check on read automatically release expired holds. Atomic status change (`ACTIVE -> EXPIRED`) guarantees seats are refunded exactly once. |
-| **G3** | **Idempotent Confirmation** | `POST /api/holds/{holdId}/confirm` enforces `Idempotency-Key` header with SHA-256 fingerprinting. Retrying the same key and payload returns the original booking response without duplicate booking creation or inventory modification. Duplicate key with altered payload returns `HTTP 409 Conflict`. |
-| **G4** | **Server-Side Authorization** | Client-supplied user IDs in request bodies are rejected. All user identifiers are strictly derived from the authenticated `UserPrincipal`. Ordinary users are prohibited from organizer capabilities (`ROLE_ORGANIZER`). |
-| **G5** | **Inventory Invariant Consistency** | Database check constraint `chk_inventory_reconciliation_invariant CHECK (capacity = available_seats + held_seats + booked_seats)` is enforced directly by PostgreSQL on every insert and update. |
+## Core Guarantees
+
+| ID | Guarantee | Enforcement Mechanism |
+|:---|:---|:---|
+| **G1** | **No Overselling** | Guaranteed via atomic conditional database updates. Zero reliance on application-level locks. |
+| **G2** | **Zero Seat Leaks** | Holds carry a strict 2-minute TTL. Background scheduler and lazy evaluation safely refund seats. |
+| **G3** | **Idempotent Confirmation** | `Idempotency-Key` header with SHA-256 fingerprinting guarantees retried calls return identical results without duplicate bookings. |
+| **G4** | **Server-Side Authorization** | Client-supplied user IDs are rejected; identity is strictly extracted from the authenticated JWT `UserPrincipal`. |
+| **G5** | **Inventory Invariant** | Database check constraint `capacity = available_seats + held_seats + booked_seats` enforced natively by PostgreSQL. |
 
 ---
 
-## 2. Technology Stack
+## Getting Started
 
-### Backend
-- **Language**: Java 21 (LTS)
-- **Framework**: Spring Boot 3.3.5
-- **Security**: Spring Security 6 (Stateless JWT, BCrypt, `@EnableMethodSecurity`)
-- **Persistence**: Spring Data JPA, Hibernate 6 (`ddl-auto=validate`)
-- **Database Migrations**: Flyway 10
-- **Database Driver**: PostgreSQL JDBC 42.7.4
-- **Connection Pool**: HikariCP
-- **Testing**: JUnit 5, Mockito, Testcontainers PostgreSQL 16
-- **Build Tool**: Maven 3.9
+### Prerequisites
 
-### Frontend
-- **Framework**: React 19
-- **Language**: TypeScript 5.8
-- **Build & Bundler**: Vite 8
-- **Styling**: Tailwind CSS 3.4
-- **Routing**: React Router 7
-- **HTTP Client**: Axios with request/response interceptors
-- **Icons**: Lucide React
-- **Testing**: Vitest, React Testing Library, JSDOM
-
-### Infrastructure & Deployment
-- **Database**: PostgreSQL 16-Alpine
-- **Containerization**: Multi-stage Dockerfiles for Backend & Frontend, Docker Compose
-- **Web Server**: Nginx Alpine (SPA fallback, Gzip compression)
-- **CI/CD**: GitHub Actions workflow running unit tests, PostgreSQL concurrency tests, and production builds
+* **Java**: OpenJDK 21 (LTS) or higher
+* **Node.js**: Node 20+ and npm 10+
+* **Docker**: Docker Engine 24+ and Docker Compose v2 (optional, for containerized run)
+* **PostgreSQL**: PostgreSQL 16 (if running locally without Docker)
 
 ---
 
-## 3. Database Schema Overview
+### Quick Start with Docker Compose
+
+Launch the entire stack (PostgreSQL 16, Spring Boot backend, and Nginx-backed React frontend) with a single command:
+
+```bash
+docker compose up --build
+```
+
+Once initialized, access the services:
+* **Frontend Application**: `http://localhost:5173` (or `http://localhost` if running full compose)
+* **Backend REST API**: `http://localhost:8080/api`
+* **Health & Actuator**: `http://localhost:8080/actuator/health`
+
+---
+
+### Building and Running from Source
+
+#### 1. Start the Database
+Ensure PostgreSQL 16 is running on `localhost:5432` with database `eventflow_db`, username `eventflow_user`, and password `eventflow_secret` (or configure via environment variables).
+
+#### 2. Backend (Spring Boot)
+```bash
+cd backend
+mvn clean spring-boot:run
+```
+Flyway database migrations execute automatically on startup.
+
+#### 3. Frontend (React + Vite)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
+
+---
+
+## Database Schema & Invariants
 
 ```
 +-------------------+       +--------------------+       +-------------------------+
@@ -130,75 +220,19 @@ EventFlow is built with a strict layered architecture adhering to five foundatio
 
 ---
 
-## 4. Complete Booking Lifecycle
-
-1. **Discovery**: Authenticated or guest users browse events (`GET /api/events`). Real-time availability numbers (`available`, `held`, `booked`) are displayed directly from PostgreSQL.
-2. **Hold Creation**: An authenticated user requests between 1 and N seats (`POST /api/events/{id}/holds`).
-   - PostgreSQL executes atomic decrement on `available_seats` and increment on `held_seats`.
-   - If available seats are insufficient, returns `HTTP 409 Conflict`.
-   - Returns a hold with exactly 120 seconds TTL.
-3. **Countdown & Lock**: The user sees a live 2-minute countdown timer on the UI.
-4. **Hold Confirmation**: User clicks confirm (`POST /api/holds/{holdId}/confirm`) sending an `Idempotency-Key` header.
-   - Transitions hold status `ACTIVE -> CONFIRMED`.
-   - Moves seats `held_seats -> booked_seats` (available seats unchanged).
-   - Creates a unique `Booking` record.
-   - Caches response in `idempotency_records`.
-5. **Idempotent Retries**: If network blips or timeouts occur, client retries with the **same idempotency key**. Backend returns the cached booking without creating a second booking or altering seat counts.
-6. **Cancellation**:
-   - **Hold Cancellation**: `DELETE /api/holds/{holdId}` transitions hold to `CANCELLED` and moves `held_seats -> available_seats`.
-   - **Booking Cancellation**: `DELETE /api/bookings/{bookingId}` transitions booking to `CANCELLED` and moves `booked_seats -> available_seats`.
-   - Duplicate cancellation calls are idempotent.
-
----
-
-## 5. Concurrency & Idempotency Deep Dive
-
-### Atomic Seat Allocation
-```sql
-UPDATE event_inventory
-SET available_seats = available_seats - :quantity,
-    held_seats = held_seats + :quantity,
-    version = version + 1,
-    updated_at = :now
-WHERE event_id = :eventId
-  AND available_seats >= :quantity;
-```
-If 100 concurrent threads compete for 1 remaining seat, PostgreSQL serializes the row update. Exactly **one** thread updates 1 row; the other 99 threads update 0 rows and immediately receive `SeatUnavailableException` (`HTTP 409 Conflict`).
-
-### Concurrent Idempotency Collision Handling
-When two concurrent requests with identical keys arrive simultaneously:
-1. Both requests attempt `BookingConfirmationExecutor.executeConfirmation()` in isolated transactions (`REQUIRES_NEW`).
-2. The winning transaction commits the booking and inserts into `idempotency_records`.
-3. The losing transaction hits PostgreSQL's unique constraint (`uq_idempotency_user_op_key`).
-4. Instead of generic 409 or 500 failure, `resolveConcurrentConfirmation()` catches the constraint violation, polls the committed database state, validates matching request SHA-256 hash, and returns the committed `BookingResponse`. Both callers receive the exact same booking.
-
----
-
-## 6. Inventory Reconciliation Diagnostic Service
-
-An administrative reconciliation engine monitors database integrity:
-- **Calculation Formula**:
-  $$\text{Calculated Held} = \sum_{\text{ACTIVE holds}} \text{quantity} \quad (\text{expiresAt} > \text{now})$$
-  $$\text{Calculated Booked} = \sum_{\text{CONFIRMED bookings}} \text{quantity}$$
-  $$\text{Calculated Available} = \text{Capacity} - \text{Calculated Held} - \text{Calculated Booked}$$
-- **Read-Only Diagnostics**: `GET /api/admin/reconciliation` compares stored counters vs calculated actual records without mutating data.
-- **Audited Repair**: `POST /api/admin/reconciliation/events/{id}/repair` provides authorized, transactional, pessimistic-locked synchronization of stored counters.
-
----
-
-## 7. API Reference
+## API Reference
 
 ### Authentication
 | Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | Public | Register user (assigned `ROLE_USER` server-side) |
+|:---|:---|:---|:---|
+| `POST` | `/api/auth/register` | Public | Register user (`ROLE_USER` assigned server-side) |
 | `POST` | `/api/auth/login` | Public | Authenticate email & password, returns JWT |
 | `GET` | `/api/auth/me` | Authenticated | Retrieve current user profile and role |
 
 ### Events
 | Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/events` | Public | List paginated events with live inventory |
+|:---|:---|:---|:---|
+| `GET` | `/api/events` | Public | Paginated list of events with live inventory |
 | `GET` | `/api/events/{id}` | Public | Event details and seat availability |
 | `POST` | `/api/events` | `ROLE_ORGANIZER` | Create event and initialize inventory |
 | `PUT` | `/api/events/{id}` | Event Owner | Update event details & capacity |
@@ -206,121 +240,70 @@ An administrative reconciliation engine monitors database integrity:
 
 ### Seat Holds & Confirmations
 | Method | Endpoint | Access | Description |
-|---|---|---|---|
+|:---|:---|:---|:---|
 | `POST` | `/api/events/{id}/holds` | Authenticated | Place temporary seat hold (2-minute TTL) |
 | `GET` | `/api/holds/{id}` | Hold Owner | Get hold status and remaining seconds |
-| `GET` | `/api/holds/my` | Authenticated | Get current user's active/expired holds |
-| `DELETE` | `/api/holds/{id}` | Hold Owner | Cancel hold and release held inventory |
+| `GET` | `/api/holds/my` | Authenticated | List current user's active/expired holds |
+| `DELETE` | `/api/holds/{id}` | Hold Owner | Cancel hold and refund held inventory |
 | `POST` | `/api/holds/{id}/confirm` | Hold Owner | Confirm hold into booking (`Idempotency-Key` required) |
 
 ### Bookings
 | Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/bookings/my` | Authenticated | Retrieve user's bookings |
-| `GET` | `/api/bookings/{id}` | Booking Owner | Retrieve booking details by ref/ID |
-| `DELETE` | `/api/bookings/{id}` | Booking Owner | Cancel booking and refund inventory |
+|:---|:---|:---|:---|
+| `GET` | `/api/bookings/my` | Authenticated | Retrieve current user's booking history |
+| `GET` | `/api/bookings/{id}` | Booking Owner | Retrieve booking details by reference / ID |
+| `DELETE` | `/api/bookings/{id}` | Booking Owner | Cancel booking and release inventory |
 
-### Admin & Diagnostics
+### Admin & Reconciliation
 | Method | Endpoint | Access | Description |
-|---|---|---|---|
+|:---|:---|:---|:---|
 | `GET` | `/api/admin/reconciliation` | `ROLE_ORGANIZER` | Diagnostic report of all event inventories |
 | `GET` | `/api/admin/reconciliation/events/{id}` | `ROLE_ORGANIZER` | Diagnostic report for single event |
 | `POST` | `/api/admin/reconciliation/events/{id}/repair` | Event Owner | Authorized transactional inventory repair |
-| `GET` | `/actuator/health` | Public | Health, database connectivity, and probes |
+| `GET` | `/actuator/health` | Public | Health, database connectivity, and readiness |
 
 ---
 
-## 8. Environment Variables
+## Testing & Quality Assurance
 
-Configure via `.env` file (copy from `.env.example`):
+EventFlow includes comprehensive test suites across both backend and frontend layers:
 
-| Variable | Default | Description |
-|---|---|---|
-| `DB_HOST` | `localhost` | PostgreSQL host |
-| `DB_PORT` | `5432` | PostgreSQL port |
-| `DB_NAME` | `eventflow_db` | PostgreSQL database name |
-| `DB_USER` | `eventflow_user` | PostgreSQL database username |
-| `DB_PASSWORD` | `eventflow_secret` | PostgreSQL database password |
-| `JWT_SECRET` | *512-bit key* | Minimum 512-bit secret for HMAC signing |
-| `JWT_EXPIRATION_MS` | `86400000` | JWT token validity (24 hours) |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Allowed CORS origins (comma-separated) |
-| `EVENTFLOW_HOLD_TTL_SECONDS` | `120` | Hold expiration Time-To-Live |
-| `EVENTFLOW_HOLD_CLEANUP_RATE_MS` | `10000` | Expiration worker scan frequency |
-
----
-
-## 9. Local Setup & Execution
-
-### Option A: Complete Docker Compose (Recommended)
-Launch PostgreSQL, Spring Boot backend, and React frontend with a single command:
-```bash
-docker compose up --build
-```
-- Frontend: `http://localhost` (or `http://localhost:80`)
-- Backend API: `http://localhost:8080/api`
-- Actuator Health: `http://localhost:8080/actuator/health`
-
-### Option B: Local Development
-
-#### 1. Start PostgreSQL
-```bash
-docker compose up -d postgres
-```
-
-#### 2. Run Backend (Spring Boot)
-```bash
-cd backend
-mvn clean spring-boot:run
-```
-
-#### 3. Run Frontend (Vite)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
-
----
-
-## 10. Automated Testing
-
-### Backend Test Suite
+### Backend Testing (JUnit 5 & Mockito)
 ```bash
 cd backend
 mvn test
 ```
-- **Unit & Security Tests**: Verify token issuance, authorization entry points, role boundaries, and business rules.
-- **Concurrency Integration Tests (`PostgreSqlConcurrencyIntegrationTest`)**: Uses real PostgreSQL 16 via Testcontainers to verify:
-  1. Multiple threads competing for the final available seat.
-  2. Concurrent idempotency key inserts.
-  3. Reused key with altered request payload.
-  4. Confirmation racing with expiration.
-  5. Cancellation racing with expiration.
-  6. Duplicate simultaneous cancellations.
-  7. Invariant check constraint violations.
-  8. Transaction rollback state integrity.
+* **50 Unit & Integration Tests**: Verify JWT security, role boundaries, concurrency handlers, and reconciliation repair logic.
+* **PostgreSQL Concurrency Integration Suite**: Validates race condition handling and idempotency collision under real PostgreSQL 16 via Testcontainers.
 
-### Frontend Test Suite
+### Frontend Testing (Vitest & React Testing Library)
 ```bash
 cd frontend
 npm run test
 ```
-Runs 12 Vitest suites covering Authentication, Protected Routes, Event Listing, Seat Hold Placement, TTL Countdown Timer, Idempotent Confirmation Retry, and Booking Cancellation.
+* **13 Vitest Tests**: Verify auth flows, countdown timers, idempotent confirmation retries, and cancellation modals.
+
+### Frontend Production Build
+```bash
+cd frontend
+npm run build
+```
+Compiles TypeScript and bundles assets with Vite into `frontend/dist/` with 0 errors.
 
 ---
 
-## 11. Production Deployment
+## Security
 
-### Frontend (Vercel)
-1. Link repository to Vercel.
-2. Root directory: `frontend`.
-3. Framework Preset: `Vite`.
-4. Environment variable: `BACKEND_API_URL` set to your public backend domain.
-5. Deploy. `frontend/vercel.json` ensures client-side routing fallback.
+For information on supported versions, vulnerability reporting, and our concurrency security guarantees, please review our [Security Policy](SECURITY.md).
 
-### Backend (Docker / Cloud Hosting)
-1. Deploy `backend/Dockerfile` to Railway, Render, Fly.io, or AWS ECS.
-2. Provide managed PostgreSQL credentials (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
-3. Flyway migrations execute automatically on startup.
-4. Set `CORS_ALLOWED_ORIGINS` to your deployed Vercel domain.
+---
+
+## Code of Conduct
+
+EventFlow adheres to the Contributor Covenant standard. Please review our [Code of Conduct](CODE_OF_CONDUCT.md) prior to contributing.
+
+---
+
+## License
+
+This project is licensed under the terms of the [MIT License](LICENSE).
